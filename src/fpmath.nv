@@ -22,18 +22,15 @@
 // Cortex-M4 does in software, so every constant below is bound to a
 // typed `let` first.
 //
-// THE SQUARE ROOT.  `sqrt` and `inv_sqrt` are Newton iterations over a
-// bit-pattern estimate, because the embedded tier has no `math.sqrt` on an
-// `fp32`.  The one line to change when it has is the last line of `sqrt`:
-// `s + half * (x - s * s) * r` becomes `math.sqrt(x)`, and `inv_sqrt`
-// becomes `one / math.sqrt(x)`; nothing else in this module or in a
-// package that calls it changes.
-
+// THE SQUARE ROOT.  `sqrt` and `inv_sqrt` call `math.sqrt` of an `fp32`,
+// which the embedded tier admits: one `VSQRT.F32` on a core with a
+// single-precision unit, and a routine of the device runtime on a core
+// with none.
+//
 // The reciprocal square root of `x`, for `x > 0`; zero for `x <= 0`.
 //
-// A bit-pattern estimate good to about three per cent, then three
-// Newton steps in binary32, which carry it to the last place.  Relative
-// error at most 2e-7.
+// One over the square root, which is correctly rounded: relative error
+// at most 2e-7.
 //
 // ```novo
 // use fpmath
@@ -46,18 +43,12 @@ pub fn inv_sqrt(x: fp32) -> fp32 []
     let zero: fp32 = 0.0
     if x <= zero
         return zero
-    let half: fp32 = 0.5
-    let three_halves: fp32 = 1.5
-    let guess = float.from_bits(0x5fe6eb50c7b537a9 - (float.to_bits(x as Float) >> 1))
-    var y = guess as fp32
-    for step in 0..3
-        y = y * (three_halves - half * x * y * y)
-    y
+    let one: fp32 = 1.0
+    one / math.sqrt(x)
 
 // The square root of `x`, for `x >= 0`; zero for `x < 0`.
 //
-// Relative error at most 2e-7: `x` times its reciprocal root, with one
-// more Newton step on the product so the result is rounded once.
+// The correctly rounded root: relative error at most 6e-8.
 //
 // ```novo
 // use fpmath
@@ -70,10 +61,7 @@ pub fn sqrt(x: fp32) -> fp32 []
     let zero: fp32 = 0.0
     if x <= zero
         return zero
-    let half: fp32 = 0.5
-    let r = inv_sqrt(x)
-    let s = x * r
-    s + half * (x - s * s) * r
+    math.sqrt(x)
 
 // The constants of the reduction by a quarter turn, in three parts so
 // that `n * (pi / 2)` loses nothing for an `n` of a few hundred.

@@ -5,6 +5,18 @@ All notable changes to fpmath-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.1 — 2026-11-29
+
+### Changed
+
+- `sqrt` and `inv_sqrt` call `math.sqrt` of an `fp32`, which the embedded tier
+  admits, in place of the Newton iteration over a bit-pattern estimate.  The
+  measured relative error of both is 6.0e-8.  The image of the embedded probe
+  is 1,536 bytes larger than the baseline on the nRF52840-DK, against 3,064
+  before, and 1,520 bytes smaller on the emulated board.  No signature changed.
+- The toolchain floor is 0.26.3, the release that admits `math.sqrt` of an
+  `fp32` at the embedded tier.
+
 ## 0.1.0 — 2026-11-24
 
 ### Added

@@ -1,6 +1,6 @@
 [package]
 name        = "fpmath-nv"
-version     = "0.1.0"
+version     = "0.1.1"
 description = "Single-precision sine, cosine, arctangent, two-argument arctangent, arcsine, square root and reciprocal square root for a device whose tier refuses libm, written in +, -, *, / and comparisons with no allocation: Cephes' binary32 routines, each with its measured error against the host's maths library and its size on a Cortex-M4."
 license     = "Apache-2.0"
 
@@ -18,7 +18,7 @@ category    = "embedded"
 tags        = ["fp32", "single-precision", "trigonometry", "sin", "cos", "atan2", "asin", "sqrt", "libm", "embedded", "no-alloc"]
 repository  = "https://github.com/novolang/fpmath-nv"
 maintainers = ["novo-lang"]
-novo        = ">= 0.26.1"
+novo        = ">= 0.26.3"
 
 # A library: no `main`, so `novo pkg build` type-checks and
 # effect-checks every module under `src/` and writes no binary.
